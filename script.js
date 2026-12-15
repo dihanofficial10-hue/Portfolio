@@ -5,7 +5,6 @@ const hero = document.querySelector(".hero");
 const track = document.querySelector(".marquee-track");
 const marquee = document.querySelector(".marquee");
 const fillEl = document.querySelector("[data-fill]");
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 
 // split the intro line into words so they can light up one by one
@@ -18,7 +17,7 @@ if (fillEl) {
 
 // reveal blocks as they enter the screen, staggering siblings
 document.querySelectorAll(".channels .reveal").forEach((el, i) => el.style.setProperty("--i", i));
-if ("IntersectionObserver" in window && !reduce) {
+if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
@@ -37,8 +36,6 @@ function update() {
   const vh = window.innerHeight;
   const max = document.documentElement.scrollHeight - vh;
   root.style.setProperty("--scroll", max > 0 ? clamp(y / max).toFixed(4) : 0);
-  if (reduce) return;
-
   // hero: black-and-white to colour, zoom in, name drifts away
   const span = hero.offsetHeight - vh;
   hero.style.setProperty("--p", clamp(y / span).toFixed(4));
@@ -67,7 +64,7 @@ window.addEventListener("resize", onScroll);
 update();
 
 // the light and the photo follow the pointer on desktop
-if (!reduce && window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
+if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
   const stage = document.querySelector(".stage");
   const photo = document.querySelector(".poster-photo");
   const shade = document.querySelector(".poster-shade");

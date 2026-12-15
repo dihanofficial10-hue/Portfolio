@@ -61,7 +61,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
   object-fit: cover;
   transform-origin: 100% 28%;
   transform: translate3d(var(--tx, 0px), calc(var(--p) * 2vh + var(--ty, 0px)), 0) scale(calc(1 + var(--p) * .22));
-  filter: grayscale(calc(1 - var(--p) * 1.15)) contrast(1.25) brightness(calc(.8 + var(--p) * .3)) sepia(calc(.35 * (1 - var(--p))));
+  filter: grayscale(max(0, calc(1 - var(--p) * 1.15))) contrast(1.25) brightness(calc(.8 + var(--p) * .3)) sepia(max(0, calc(.35 * (1 - var(--p)))));
   mask-image: linear-gradient(to left, #000 55%, transparent 100%);
   -webkit-mask-image: linear-gradient(to left, #000 55%, transparent 100%);
   will-change: transform, filter;
@@ -212,12 +212,8 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* scroll-driven effects stay (they only move when you scroll); self-playing motion stops */
   html { scroll-behavior: auto; }
   .poster, .word, .tagline, .credits, .cue i { animation: none; opacity: 1; transform: none; }
-  .hero { height: auto; }
-  .stage { position: relative; min-height: 100svh; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  [data-fill] .w { color: var(--paper); }
-  .marquee-track { transform: none; }
-  .poster-photo, .hero-text { transform: none; }
+  .reveal { transition-duration: .4s; }
 }
