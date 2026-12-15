@@ -12,9 +12,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
+  <noscript><style>#loader{display:none}.poster,.word,.tagline,.credits{animation-play-state:running!important}.reveal{opacity:1;transform:none}</style></noscript>
+  <div id="loader" aria-hidden="true">
+    <div class="curtain top"></div>
+    <div class="curtain bottom"></div>
+    <div class="count"><span id="count">0</span><small>Dihan Randila</small></div>
+  </div>
+  <div class="cursor" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="progress" aria-hidden="true"></div>
 
@@ -22,6 +29,7 @@
     <a class="bar-name" href="#top">Dihan Randila</a>
     <nav aria-label="Main">
       <a href="#about">About</a>
+      <a href="#frames">Frames</a>
       <a href="#find-me">Find me</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -72,30 +80,43 @@
       </div>
     </section>
 
+        <section id="frames" class="reel" aria-label="Frames">
+      <div class="reel-stick">
+        <h2 class="reel-title">Frames</h2>
+        <div class="reel-track">
+          <figure class="frame"><img src="assets/frame-closeup.jpg" alt="Close-up of Dihan" loading="lazy"><figcaption>Close-up</figcaption></figure>
+          <figure class="frame"><img src="assets/frame-half.jpg" alt="Dihan standing in a black shirt, half length" loading="lazy"><figcaption>Half length</figcaption></figure>
+          <figure class="frame"><img src="assets/frame-full.jpg" alt="Dihan in full length, black outfit and sneakers" loading="lazy"><figcaption>Full frame</figcaption></figure>
+          <figure class="frame wide"><img src="assets/frame-detail.jpg" alt="Detail of the belt, watch and wristband" loading="lazy"><figcaption>Detail</figcaption></figure>
+          <div class="frame endcard"><p>More coming soon.</p></div>
+        </div>
+      </div>
+    </section>
+
     <section id="find-me" class="find">
       <h2 class="reveal">Find me online</h2>
       <ul class="channels">
         <li class="reveal">
           <a href="https://www.instagram.com/dihanrandila.7" target="_blank" rel="noopener">
-            <span class="ch-name">Instagram</span>
+            <span class="ch-name"><svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</span>
             <span class="ch-handle">@dihanrandila.7</span>
           </a>
         </li>
         <li class="reveal">
           <a href="https://youtube.com/@dihanrandila?si=ZvZEuHzJ25rOhK1f" target="_blank" rel="noopener">
-            <span class="ch-name">YouTube</span>
+            <span class="ch-name"><svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>YouTube</span>
             <span class="ch-handle">@dihanrandila</span>
           </a>
         </li>
         <li class="reveal">
           <a href="https://t.me/dihanrandila" target="_blank" rel="noopener">
-            <span class="ch-name">Telegram</span>
+            <span class="ch-name"><svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2.2L11 19l3-4 5 3.5z"/><path d="M9 13.2L21 4"/></svg>Telegram</span>
             <span class="ch-handle">t.me/dihanrandila</span>
           </a>
         </li>
         <li class="reveal">
           <a href="https://twitter.com/Dihanrandila1" target="_blank" rel="noopener">
-            <span class="ch-name">X (Twitter)</span>
+            <span class="ch-name"><svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>X (Twitter)</span>
             <span class="ch-handle">@Dihanrandila1</span>
           </a>
         </li>
@@ -113,6 +134,6 @@
     <p>&copy; <span id="year">2026</span> Dihan Randila</p>
   </footer>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

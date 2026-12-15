@@ -207,7 +207,6 @@ h2 {
     background:
       linear-gradient(to top, var(--ink) 18%, rgba(10,7,7,.45) 55%, rgba(10,7,7,.55) 100%);
   }
-  .bar nav a:first-child { display: none; }
   .cue { display: none; }
 }
 
@@ -217,3 +216,53 @@ h2 {
   .poster, .word, .tagline, .credits, .cue i { animation: none; opacity: 1; transform: none; }
   .reveal { transition-duration: .4s; }
 }
+
+/* ---- intro loader ---- */
+body:not(.ready) .poster, body:not(.ready) .word, body:not(.ready) .tagline, body:not(.ready) .credits { animation-play-state: paused; }
+#loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; animation: loaderOut .1s 4s forwards; }
+#loader .curtain { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--ink); transition: transform 1s cubic-bezier(.7, 0, .2, 1); }
+#loader .top { top: 0; } #loader .bottom { bottom: 0; }
+#loader .count { position: relative; text-align: center; transition: opacity .35s ease; }
+#loader #count { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(5rem, 22vw, 14rem); line-height: 1; color: var(--paper); font-variant-numeric: tabular-nums; }
+#loader small { display: block; color: var(--gold); font-size: .95rem; margin-top: 6px; }
+#loader.done .count { opacity: 0; }
+#loader.done .top { transform: translateY(-101%); }
+#loader.done .bottom { transform: translateY(101%); }
+@keyframes loaderOut { to { visibility: hidden; opacity: 0; } }
+
+/* ---- filmstrip reel (scrolls sideways while the page scrolls down) ---- */
+.reel { padding: 0; height: 320svh; background: #060404; border-top: 1px solid var(--line); }
+.reel-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 3vh, 36px); }
+.reel-title { padding: 0 var(--gutter); margin: 0; font-size: clamp(2.2rem, 6vw, 4.5rem); }
+.reel-track {
+  display: flex; align-items: center; gap: clamp(14px, 2.4vw, 28px);
+  width: max-content; padding: 34px var(--gutter);
+  transform: translate3d(var(--rx, 0px), 0, 0); will-change: transform;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 14px, rgba(239,231,216,.22) 14px 30px, transparent 30px 44px) top 9px left 0 / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 14px, rgba(239,231,216,.22) 14px 30px, transparent 30px 44px) bottom 9px left 0 / 100% 12px no-repeat,
+    #120c0b;
+}
+.frame { position: relative; height: clamp(300px, 56vh, 560px); flex: none; overflow: hidden; background: #000; }
+.frame img { height: 100%; width: auto; max-width: none; filter: grayscale(1) contrast(1.15) sepia(.3) brightness(.75); transition: filter 1s ease, transform 1.4s ease; transform: scale(1.06); }
+.frame.wide { height: clamp(220px, 40vh, 400px); }
+.frame.lit img { filter: none; transform: scale(1); }
+.frame figcaption { position: absolute; left: 12px; bottom: 10px; font-size: .85rem; color: var(--paper); text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+.endcard { display: grid; place-items: center; min-width: clamp(240px, 32vw, 420px); border: 1px solid var(--line); background: transparent; }
+.endcard p { font-family: var(--display); font-style: italic; font-size: clamp(1.4rem, 3vw, 2.2rem); padding: 0 24px; text-align: center; }
+
+/* ---- channel icons ---- */
+.ch-name { display: inline-flex; align-items: center; gap: clamp(14px, 2.4vw, 26px); }
+.ch-ico { width: clamp(26px, 4vw, 44px); height: clamp(26px, 4vw, 44px); color: var(--gold); flex: none; transition: transform .4s ease; }
+.channels a:hover .ch-ico, .channels a:focus-visible .ch-ico { transform: rotate(-8deg) scale(1.12); }
+
+/* ---- cursor ring (mouse devices only) ---- */
+.cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 1px solid var(--gold); border-radius: 50%; pointer-events: none; opacity: 0; transition: width .25s, height .25s, margin .25s, background .25s, opacity .3s; }
+.cursor.on { opacity: .9; }
+.cursor.big { width: 68px; height: 68px; margin: -34px 0 0 -34px; background: rgba(224,178,85,.14); }
+@media (hover: none), (max-width: 760px) { .cursor { display: none; } }
+@media (max-width: 760px) {
+  .bar nav a:nth-child(-n+2) { display: none; }
+  .reel { height: 300svh; }
+}
+@media (prefers-reduced-motion: reduce) { #loader { display: none; } .frame img { transition: none; } }
