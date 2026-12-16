@@ -78,7 +78,7 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
   });
 }
 
-// ---- intro: count to 100, then the curtain opens and the hero starts ----
+// ---- intro: count up the days since 2006-06-02, then the curtain opens and the hero starts ----
 (function () {
   const loader = document.getElementById("loader");
   const num = document.getElementById("count");
@@ -89,43 +89,19 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
     return;
   }
   document.documentElement.style.overflow = "hidden";
+  // whole days from the birthday (2006-06-02) to today, so the number grows by one every day
+  const now = new Date();
+  const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2006, 5, 2)) / 86400000);
   const t0 = performance.now();
-  const dur = 1500;
+  const dur = 2200;
   (function tick(now) {
     const k = Math.min(1, (now - t0) / dur);
-    num.textContent = Math.round(100 * (1 - Math.pow(1 - k, 2.2)));
+    num.textContent = Math.round(days * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US");
     if (k < 1) return requestAnimationFrame(tick);
     loader.classList.add("done");
     setTimeout(() => { start(); document.documentElement.style.overflow = ""; }, 350);
     setTimeout(() => loader.remove(), 1300);
   })(t0);
-})();
-
-// ---- filmstrip: vertical scroll drives the strip sideways, frames turn to colour in the middle ----
-(function () {
-  const reel = document.querySelector(".reel");
-  if (!reel) return;
-  const track = reel.querySelector(".reel-track");
-  const frames = [...reel.querySelectorAll(".frame")];
-  let dist = 0;
-  function size() {
-    dist = Math.max(0, track.scrollWidth - window.innerWidth);
-    reel.style.height = `${window.innerHeight + dist}px`;
-  }
-  function step() {
-    const r = reel.getBoundingClientRect();
-    const p = clamp(-r.top / (reel.offsetHeight - window.innerHeight));
-    track.style.setProperty("--rx", `${(-p * dist).toFixed(1)}px`);
-    const mid = window.innerWidth / 2;
-    frames.forEach((f) => {
-      const b = f.getBoundingClientRect();
-      f.classList.toggle("lit", b.left < mid + b.width * 0.35 && b.right > mid - b.width * 0.35);
-    });
-  }
-  size(); step();
-  window.addEventListener("load", () => { size(); step(); });
-  window.addEventListener("resize", () => { size(); step(); });
-  window.addEventListener("scroll", () => requestAnimationFrame(step), { passive: true });
 })();
 
 // ---- cursor ring and magnetic button (mouse devices only) ----
