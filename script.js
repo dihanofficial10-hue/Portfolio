@@ -82,7 +82,7 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
 (function () {
   const loader = document.getElementById("loader");
   const num = document.getElementById("count");
-  const start = () => document.body.classList.add("ready");
+  const start = () => { document.body.classList.add("ready"); window.dispatchEvent(new Event("portfolio-ready")); };
   if (!loader || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     if (loader) loader.remove();
     start();
@@ -131,3 +131,125 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
     cta.addEventListener("pointerleave", () => { cta.style.translate = ""; });
   }
 }
+
+// ---- popups: share (QR code), welcome card and toasts ----
+(function () {
+  const html = document.documentElement;
+  const toastEl = document.getElementById("toast");
+  const hasPopover = "showPopover" in HTMLElement.prototype;
+  let toastTimer, hideTimer;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    clearTimeout(toastTimer); clearTimeout(hideTimer);
+    if (hasPopover) { try { if (toastEl.matches(":popover-open")) toastEl.hidePopover(); toastEl.showPopover(); } catch (e) {} }
+    void toastEl.offsetWidth;
+    toastEl.classList.add("show");
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+      hideTimer = setTimeout(() => { if (hasPopover) { try { toastEl.hidePopover(); } catch (e) {} } }, 400);
+    }, 2400);
+  }
+
+  function openModal(d) {
+    if (!d || d.open) return;
+    d.classList.remove("closing");
+    d.showModal();
+    html.classList.add("modal-open");
+    const card = d.querySelector(".modal-card");
+    card.tabIndex = -1;
+    card.focus({ preventScroll: true });
+  }
+  function closeModal(d) {
+    if (!d.open || d.classList.contains("closing")) return;
+    d.classList.add("closing");
+    const end = () => { if (d.open) d.close(); d.classList.remove("closing"); };
+    d.addEventListener("animationend", end, { once: true });
+    setTimeout(end, 450);
+  }
+  document.querySelectorAll("dialog.modal").forEach((d) => {
+    d.addEventListener("cancel", (e) => { e.preventDefault(); closeModal(d); });
+    d.addEventListener("click", (e) => { if (e.target === d) closeModal(d); });
+    d.addEventListener("close", () => {
+      if (!document.querySelector("dialog.modal[open]")) html.classList.remove("modal-open");
+    });
+    d.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(d)));
+  });
+  document.querySelectorAll("[data-open]").forEach((b) => {
+    b.addEventListener("click", () => openModal(document.getElementById(b.dataset.open)));
+  });
+
+  // share: QR code drawn on a canvas so it can also be saved as a PNG
+  const share = document.getElementById("share-modal");
+  const canvas = document.getElementById("qr");
+  const pageUrl = () => location.href.split("#")[0].split("?")[0];
+  function drawQR() {
+    const url = pageUrl();
+    document.getElementById("qr-url").textContent = url;
+    if (typeof qrcode !== "function") return false;
+    const qr = qrcode(0, "M");
+    qr.addData(url); qr.make();
+    const n = qr.getModuleCount(), quiet = 3, cell = Math.max(4, Math.floor(600 / (n + quiet * 2)));
+    const size = cell * (n + quiet * 2);
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#efe7d8"; ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#0a0707";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+    }
+    return true;
+  }
+  document.querySelector('[data-open="share-modal"]').addEventListener("click", () => {
+    if (!drawQR()) canvas.closest(".qr-wrap").hidden = true;
+  });
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    try {
+      const t = document.createElement("textarea");
+      t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+      share.appendChild(t); t.select();
+      const ok = document.execCommand("copy"); t.remove(); return ok;
+    } catch (e) { return false; }
+  }
+  const copyBtn = document.getElementById("copy-link");
+  copyBtn.addEventListener("click", async () => {
+    const ok = await copyText(pageUrl());
+    toast(ok ? "Link copied" : "Couldn't copy. Copy the link shown above.");
+    if (ok) { copyBtn.textContent = "Copied"; setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1800); }
+  });
+  document.getElementById("save-qr").addEventListener("click", () => {
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "dihan-randila-qr.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast("QR code saved");
+    });
+  });
+  const nativeBtn = document.getElementById("native-share");
+  if (navigator.share) {
+    nativeBtn.hidden = false;
+    nativeBtn.addEventListener("click", () => {
+      navigator.share({ title: "Dihan Randila", url: pageUrl() }).catch(() => {});
+    });
+  }
+
+  // welcome card: once every 3 days, a few seconds after the intro ends
+  const welcome = document.getElementById("welcome-modal");
+  function maybeWelcome() {
+    setTimeout(() => {
+      if (document.querySelector("dialog.modal[open]")) return;
+      try {
+        const last = Number(localStorage.getItem("welcome-shown") || 0);
+        if (Date.now() - last < 3 * 86400000) return;
+        localStorage.setItem("welcome-shown", String(Date.now()));
+      } catch (e) {}
+      openModal(welcome);
+    }, 7000);
+  }
+  if (document.body.classList.contains("ready")) maybeWelcome();
+  else window.addEventListener("portfolio-ready", maybeWelcome, { once: true });
+})();

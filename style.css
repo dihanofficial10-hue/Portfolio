@@ -241,7 +241,7 @@ body:not(.ready) .poster, body:not(.ready) .word, body:not(.ready) .tagline, bod
 .cursor.big { width: 68px; height: 68px; margin: -34px 0 0 -34px; background: rgba(224,178,85,.14); }
 @media (hover: none), (max-width: 760px) { .cursor { display: none; } }
 @media (max-width: 760px) {
-  .bar nav a:nth-child(-n+2) { display: none; }
+  .bar nav a:nth-child(-n+3) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #loader { display: none; } }
 
@@ -257,3 +257,51 @@ body:not(.ready) .poster, body:not(.ready) .word, body:not(.ready) .tagline, bod
 .text-link { border-bottom: 1px solid var(--gold); padding-bottom: 2px; transition: color .2s; }
 .text-link:hover { color: var(--gold); }
 @media (max-width: 760px) { .project { grid-template-columns: 1fr; } }
+
+/* ---- nav share button ---- */
+.share-btn { font: inherit; font-size: .95rem; color: var(--paper); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 16px; cursor: pointer; transition: border-color .2s, color .2s; }
+.share-btn:hover { border-color: var(--gold); color: var(--gold); }
+.share-btn:focus-visible, .modal button:focus-visible, .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.bar nav { align-items: center; }
+
+/* ---- popups (dialogs) ---- */
+html.modal-open { overflow: hidden; }
+.modal { border: 0; padding: 0; margin: auto; background: transparent; color: var(--paper); width: min(92vw, 440px); max-height: 92svh; overflow: visible; }
+.modal::backdrop { background: rgba(6, 4, 4, .74); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: mFadeIn .35s ease both; }
+.modal.closing::backdrop { animation: mFadeOut .3s ease both; }
+.modal-card { position: relative; max-height: 92svh; overflow-y: auto; padding: clamp(24px, 5vw, 36px); border: 1px solid var(--line); border-top: 2px solid var(--gold); border-radius: 4px; background: linear-gradient(180deg, #1c1112, var(--ink-2)); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.modal[open] .modal-card { animation: popIn .5s cubic-bezier(.2, .9, .25, 1.15) both; }
+.modal.closing .modal-card { animation: popOut .3s ease both; }
+@keyframes mFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(26px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes popOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(14px) scale(.97); } }
+.modal-x { position: absolute; top: 10px; right: 12px; width: 38px; height: 38px; font-size: 1.7rem; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 50%; cursor: pointer; transition: color .2s, background .2s; }
+.modal-x:hover { color: var(--paper); background: rgba(239, 231, 216, .08); }
+.modal h2 { font-size: clamp(1.7rem, 4.5vw, 2.2rem); margin: 0 30px 10px 0; line-height: 1.1; }
+.modal-sub { color: var(--muted); font-size: 1rem; margin-bottom: 20px; }
+.qr-wrap { width: min(100%, 260px); margin: 0 auto 14px; padding: 12px; background: var(--paper); border-radius: 3px; }
+.qr-wrap canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.qr-url { text-align: center; color: var(--muted); font-size: .85rem; word-break: break-all; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+button.cta { font: inherit; font-weight: 600; border: 0; cursor: pointer; }
+.btn-ghost { font: inherit; font-weight: 600; color: var(--paper); background: none; border: 1px solid var(--line); border-radius: 2px; cursor: pointer; transition: border-color .2s, color .2s; }
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+.modal .cta, .modal .btn-ghost { padding: 13px 22px; }
+.chips { display: grid; gap: 10px; margin: 0 0 18px; }
+.chip { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 3px; transition: border-color .25s, transform .25s, background .25s; }
+.chip svg { width: 24px; height: 24px; color: var(--gold); flex: none; }
+.chip span { font-weight: 600; }
+.chip small { margin-left: auto; color: var(--muted); font-size: .85rem; }
+.chip:hover { border-color: var(--gold); background: rgba(224, 178, 85, .07); transform: translateX(4px); }
+.text-link.plain { font: inherit; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.text-link.plain:hover { color: var(--paper); }
+
+/* ---- toast (a popover, so it stays above open dialogs) ---- */
+.toast { position: fixed; inset: auto auto 28px 50%; margin: 0; border: 0; padding: 12px 22px; width: max-content; max-width: 90vw; overflow: visible; background: var(--paper); color: var(--ink); font-weight: 600; font-size: .95rem; border-radius: 999px; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); opacity: 0; transform: translate(-50%, 18px); transition: opacity .3s ease, transform .4s cubic-bezier(.2, .9, .25, 1.15); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .modal[open] .modal-card, .modal.closing .modal-card, .modal::backdrop { animation-duration: .01s; }
+  .toast { transition-duration: .01s; }
+}
+.modal-card:focus { outline: none; }
