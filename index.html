@@ -9,10 +9,26 @@
   <meta property="og:description" content="Portfolio of Dihan Randila, Galle, Sri Lanka.">
   <meta property="og:image" content="assets/dihan.jpg">
   <meta name="theme-color" content="#0a0707">
+  <script>
+    /* If the browser served an old cached copy, reload once to pick up the new version. Bump V here and in version.json on every release. */
+    (function () {
+      var V = "6";
+      try {
+        fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var k = "reloaded-" + d.v;
+            if (d.v !== V && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); location.reload(); }
+          })
+          .catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <noscript><style>#loader{display:none}.poster,.word,.tagline,.credits{animation-play-state:running!important}.reveal{opacity:1;transform:none}</style></noscript>
@@ -120,6 +136,6 @@
     <p>&copy; <span id="year">2026</span> Dihan Randila</p>
   </footer>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
