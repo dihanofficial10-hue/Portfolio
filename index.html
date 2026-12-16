@@ -12,7 +12,7 @@
   <script>
     /* If the browser served an old cached copy, reload once to pick up the new version. Bump V here and in version.json on every release. */
     (function () {
-      var V = "6";
+      var V = "7";
       try {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <noscript><style>#loader{display:none}.poster,.word,.tagline,.credits{animation-play-state:running!important}.reveal{opacity:1;transform:none}</style></noscript>
@@ -45,6 +45,7 @@
     <a class="bar-name" href="#top">Dihan Randila</a>
     <nav aria-label="Main">
       <a href="#about">About</a>
+      <a href="#projects">Projects</a>
       <a href="#find-me">Find me</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -95,7 +96,25 @@
       </div>
     </section>
 
-        <section id="find-me" class="find">
+            <section id="projects" class="projects">
+      <h2 class="reveal">Projects</h2>
+      <article class="project reveal">
+        <div class="project-head">
+          <h3 lang="si">ස්වර්ණ මයුර ජාතකය</h3>
+          <p class="project-kind">Digital Vesak thorana</p>
+        </div>
+        <div class="project-body">
+          <p>A Vesak thorana you can open in the browser. It tells the Jataka story of the golden peacock through clickable picture frames, with Sinhala text, and lets you read from the beginning or switch on auto-read.</p>
+          <p class="project-tech">Built with HTML, CSS and JavaScript. Hosted on GitHub Pages.</p>
+          <div class="project-links">
+            <a class="cta" href="https://dihanofficial10-hue.github.io/Vesak-new-/" target="_blank" rel="noopener">Open the thorana</a>
+            <a class="text-link" href="https://github.com/dihanofficial10-hue/Vesak-new-" target="_blank" rel="noopener">View the code on GitHub</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="find-me" class="find">
       <h2 class="reveal">Find me online</h2>
       <ul class="channels">
         <li class="reveal">
@@ -136,6 +155,6 @@
     <p>&copy; <span id="year">2026</span> Dihan Randila</p>
   </footer>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

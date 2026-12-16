@@ -244,3 +244,16 @@ body:not(.ready) .poster, body:not(.ready) .word, body:not(.ready) .tagline, bod
   .bar nav a:nth-child(-n+2) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #loader { display: none; } }
+
+/* ---- projects ---- */
+.projects { border-top: 1px solid var(--line); background: var(--ink-2); }
+.project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); padding: clamp(24px, 4vw, 44px) 0; border-top: 1px solid var(--line); }
+.project h3 { font-family: var(--display); font-weight: 800; font-size: clamp(1.9rem, 4.4vw, 3.2rem); line-height: 1.15; }
+.project-kind { color: var(--gold); margin-top: 10px; }
+.project-body { display: grid; gap: 16px; align-content: start; max-width: 60ch; }
+.project-body p { color: var(--muted); }
+.project-tech { font-size: .95rem; }
+.project-links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 8px; }
+.text-link { border-bottom: 1px solid var(--gold); padding-bottom: 2px; transition: color .2s; }
+.text-link:hover { color: var(--gold); }
+@media (max-width: 760px) { .project { grid-template-columns: 1fr; } }
