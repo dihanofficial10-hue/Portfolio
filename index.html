@@ -12,7 +12,7 @@
   <script>
     /* If the browser served an old cached copy, reload once to pick up the new version. Bump V here and in version.json on every release. */
     (function () {
-      var V = "7";
+      var V = "8";
       try {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <noscript><style>#loader{display:none}.poster,.word,.tagline,.credits{animation-play-state:running!important}.reveal{opacity:1;transform:none}</style></noscript>
@@ -112,6 +112,20 @@
           </div>
         </div>
       </article>
+      <article class="project reveal">
+        <div class="project-head">
+          <h3>Sophia</h3>
+          <p class="project-kind">Telegram group manager bot</p>
+        </div>
+        <div class="project-body">
+          <p>A bot that helps admins run Telegram groups. It handles moderation, welcome messages, notes, filters, locks and global bans, and it runs as the public bot @SophiaSLBot.</p>
+          <p class="project-tech">Built with Python, Pyrogram and Telethon. Open source under GPL-3.0.</p>
+          <div class="project-links">
+            <a class="cta" href="https://t.me/sophiaslbot" target="_blank" rel="noopener">Open on Telegram</a>
+            <a class="text-link" href="https://github.com/dihanofficial/SophiaBot" target="_blank" rel="noopener">View the code on GitHub</a>
+          </div>
+        </div>
+      </article>
     </section>
 
     <section id="find-me" class="find">
@@ -141,6 +155,12 @@
             <span class="ch-handle">@Dihanrandila1</span>
           </a>
         </li>
+        <li class="reveal">
+          <a href="https://github.com/dihanofficial10-hue" target="_blank" rel="noopener">
+            <span class="ch-name"><svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>GitHub</span>
+            <span class="ch-handle">@dihanofficial10-hue</span>
+          </a>
+        </li>
       </ul>
     </section>
 
@@ -155,6 +175,6 @@
     <p>&copy; <span id="year">2026</span> Dihan Randila</p>
   </footer>
 
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>
