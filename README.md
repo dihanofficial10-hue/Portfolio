@@ -21,5 +21,5 @@ Open `index.html` in a browser. No build step.
 ## Music
 
 The intro plays a track after the visitor taps "Tap to enter". Put your audio file at `assets/music.mp3`.
-Until that file exists, a dark ambient pad generated in the browser plays instead, so the sound button always works.
+Until that file exists, a dark beat and ambient pad generated in the browser play instead, so the sound button always works.
 Only use a track you have the rights to; a popular song uploaded to a public site can be taken down.

@@ -142,12 +142,61 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
   }
   // No track in assets/ (or it can't play): fall back to a dark ambient pad made in the browser.
   let useSynth = false, amb = null;
+  // A driving beat on top of the pad: kick, clap, hats, a bass line and a plucked riff (120 BPM, A minor)
+  const STEP = 0.125;   // one sixteenth note
+  const BASS = [55, 0, 55, 55, 0, 55, 65.41, 0, 55, 0, 55, 55, 0, 82.41, 73.42, 0];
+  const RIFF = [220, 329.63, 261.63, 329.63, 220, 329.63, 293.66, 329.63];
+  let beatTimer = 0, beatStep = 0, beatNext = 0;
+  function noiseSrc(t) {
+    if (!amb.noise) {
+      const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      amb.noise = b;
+    }
+    const s = ac.createBufferSource(); s.buffer = amb.noise; s.start(t, rand(0, 0.5)); return s;
+  }
+  function env(g, t, peak, dec) {
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+  }
+  function voice(osc, filt, fType, fFreq, t, peak, dec, q) {
+    const g = ac.createGain(); env(g, t, peak, dec);
+    let node = osc;
+    if (filt) { const f = ac.createBiquadFilter(); f.type = fType; f.frequency.value = fFreq; if (q) f.Q.value = q; node.connect(f); node = f; }
+    node.connect(g); g.connect(amb.master);
+    return g;
+  }
+  function playStep(n, t) {
+    const s = n % 16;
+    if (s % 4 === 0) {   // kick on every beat
+      const o = ac.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.12);
+      voice(o, false, 0, 0, t, 0.9, 0.28); o.start(t); o.stop(t + 0.3);
+    }
+    if (s === 4 || s === 12) { const x = noiseSrc(t); voice(x, true, "bandpass", 1600, t, 0.5, 0.2, 0.8); x.stop(t + 0.25); }
+    if (s % 2 === 1 || s % 4 === 2) { const x = noiseSrc(t); voice(x, true, "highpass", 7500, t, s % 2 ? 0.1 : 0.16, 0.05); x.stop(t + 0.08); }
+    if (BASS[s]) {
+      const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = BASS[s];
+      voice(o, true, "lowpass", 380, t, 0.34, 0.22); o.start(t); o.stop(t + 0.26);
+    }
+    if (s % 2 === 0 && Math.floor(n / 16) % 2 === 1) {   // the riff joins from the second bar
+      const o = ac.createOscillator(); o.type = "square"; o.frequency.value = RIFF[(s / 2) % RIFF.length];
+      voice(o, true, "lowpass", 1700, t, 0.05, 0.28, 3); o.start(t); o.stop(t + 0.32);
+    }
+  }
+  function startBeat() {
+    if (beatTimer || !amb) return;
+    beatStep = 0; beatNext = ac.currentTime + 0.4;
+    beatTimer = setInterval(() => {
+      while (beatNext < ac.currentTime + 0.15) { playStep(beatStep, beatNext); beatNext += STEP; beatStep++; }
+    }, 40);
+  }
+  function stopBeat() { clearInterval(beatTimer); beatTimer = 0; }
   function ambientOn() {
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === "suspended") ac.resume();
       const t = ac.currentTime;
-      if (amb) { amb.master.gain.cancelScheduledValues(t); amb.master.gain.setTargetAtTime(0.5, t, 1.2); return; }
+      if (amb) { amb.master.gain.cancelScheduledValues(t); amb.master.gain.setTargetAtTime(0.5, t, 1.2); startBeat(); return; }
       const master = ac.createGain(); master.gain.setValueAtTime(0.0001, t); master.gain.setTargetAtTime(0.5, t, 1.2);
       const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 620; lp.Q.value = 2;
       const sweep = ac.createOscillator(), sweepAmt = ac.createGain();
@@ -167,9 +216,10 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
       sub.type = "sine"; sub.frequency.value = 41; subG.gain.value = 0.1; trem.frequency.value = 0.8; tremAmt.gain.value = 0.08;
       trem.connect(tremAmt); tremAmt.connect(subG.gain); sub.connect(subG); subG.connect(master); sub.start(); trem.start();
       amb = { master };
+      startBeat();
     } catch (e) {}
   }
-  function ambientOff() { if (amb && ac) { amb.master.gain.cancelScheduledValues(ac.currentTime); amb.master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.25); } }
+  function ambientOff() { stopBeat(); if (amb && ac) { amb.master.gain.cancelScheduledValues(ac.currentTime); amb.master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.25); } }
   function noMusic() { useSynth = true; if (soundOn) ambientOn(); }
   bgm.addEventListener("error", noMusic);
   function musicOn() {
