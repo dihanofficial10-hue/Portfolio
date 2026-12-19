@@ -140,19 +140,50 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
       if (k < 1) fadeRaf = requestAnimationFrame(step); else if (done) done();
     })(t0);
   }
-  function noMusic() { soundOn = false; soundBtn.hidden = true; }   // no track in assets/ yet, or it can't play
+  // No track in assets/ (or it can't play): fall back to a dark ambient pad made in the browser.
+  let useSynth = false, amb = null;
+  function ambientOn() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      const t = ac.currentTime;
+      if (amb) { amb.master.gain.cancelScheduledValues(t); amb.master.gain.setTargetAtTime(0.5, t, 1.2); return; }
+      const master = ac.createGain(); master.gain.setValueAtTime(0.0001, t); master.gain.setTargetAtTime(0.5, t, 1.2);
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 620; lp.Q.value = 2;
+      const sweep = ac.createOscillator(), sweepAmt = ac.createGain();
+      sweep.frequency.value = 0.06; sweepAmt.gain.value = 280; sweep.connect(sweepAmt); sweepAmt.connect(lp.frequency); sweep.start();
+      lp.connect(master); master.connect(ac.destination);
+      // A minor pad: each note is two slightly detuned oscillators, so it slowly beats and breathes
+      [55, 82.41, 110, 130.81, 164.81].forEach((f, i) => {
+        [-7, 7].forEach((cents) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = i % 2 ? "triangle" : "sawtooth"; o.frequency.value = f; o.detune.value = cents;
+          g.gain.value = i === 0 ? 0.09 : 0.045;
+          o.connect(g); g.connect(lp); o.start();
+        });
+      });
+      // a slow heartbeat underneath
+      const sub = ac.createOscillator(), subG = ac.createGain(), trem = ac.createOscillator(), tremAmt = ac.createGain();
+      sub.type = "sine"; sub.frequency.value = 41; subG.gain.value = 0.1; trem.frequency.value = 0.8; tremAmt.gain.value = 0.08;
+      trem.connect(tremAmt); tremAmt.connect(subG.gain); sub.connect(subG); subG.connect(master); sub.start(); trem.start();
+      amb = { master };
+    } catch (e) {}
+  }
+  function ambientOff() { if (amb && ac) { amb.master.gain.cancelScheduledValues(ac.currentTime); amb.master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.25); } }
+  function noMusic() { useSynth = true; if (soundOn) ambientOn(); }
   bgm.addEventListener("error", noMusic);
   function musicOn() {
     soundOn = true; setSoundUI();
+    if (useSynth) { ambientOn(); return; }
     bgm.volume = 0;
     const p = bgm.play();
     if (p && p.then) p.then(() => fadeTo(0.6, 2200)).catch(noMusic); else fadeTo(0.6, 2200);
   }
-  function musicOff() { soundOn = false; setSoundUI(); fadeTo(0, 400, () => bgm.pause()); }
+  function musicOff() { soundOn = false; setSoundUI(); if (useSynth) { ambientOff(); return; } fadeTo(0, 400, () => bgm.pause()); }
   soundBtn.addEventListener("click", () => { soundOn ? musicOff() : musicOn(); });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { if (soundOn) bgm.pause(); }
-    else if (soundOn && bgm.paused) bgm.play().catch(() => {});
+    if (document.hidden) { if (soundOn) { useSynth ? ambientOff() : bgm.pause(); } }
+    else if (soundOn) { if (useSynth) ambientOn(); else if (bgm.paused) bgm.play().catch(() => {}); }
   });
 
   /* ---- lightning ---- */
