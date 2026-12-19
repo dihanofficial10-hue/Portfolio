@@ -12,7 +12,7 @@
   <script>
     /* If the browser served an old cached copy, reload once to pick up the new version. Bump V here and in version.json on every release. */
     (function () {
-      var V = "13";
+      var V = "14";
       try {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -28,15 +28,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <noscript><style>#loader{display:none}.poster,.word,.tagline,.credits{animation-play-state:running!important}.reveal{opacity:1;transform:none}</style></noscript>
-  <div id="loader" aria-hidden="true">
+  <div id="loader" role="dialog" aria-label="Welcome">
     <div class="curtain top"></div>
     <div class="curtain bottom"></div>
-    <div class="count"><span id="count">0</span><small>days of Dihan Randila</small></div>
+    <div class="count">
+      <span id="count">0</span><small>days of Dihan Randila</small>
+      <div class="gate" id="gate">
+        <button class="enter" id="enter" type="button">Tap to enter</button>
+        <button class="enter-quiet" id="enter-quiet" type="button">Enter without sound</button>
+      </div>
+    </div>
   </div>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <canvas id="bolt" aria-hidden="true"></canvas>
+  <audio id="bgm" src="assets/music.mp3" loop preload="none"></audio>
+  <button class="sound" id="sound" type="button" hidden aria-pressed="false" aria-label="Turn sound on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
+      <path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>
+      <path class="off-slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+    </svg>
+  </button>
   <div class="cursor" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="progress" aria-hidden="true"></div>
@@ -214,7 +230,7 @@
 
   <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
-  <script src="assets/qrcode.js?v=13"></script>
-  <script src="script.js?v=13"></script>
+  <script src="assets/qrcode.js?v=14"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>

@@ -17,3 +17,9 @@ Open `index.html` in a browser. No build step.
 - **Photo:** replace `assets/dihan.jpg` (portrait, about 4:5, works best).
 - **Text and links:** edit `index.html`.
 - **Colors and fonts:** edit the variables at the top of `style.css`.
+
+## Music
+
+The intro plays a track after the visitor taps "Tap to enter". Put your audio file at `assets/music.mp3`.
+Until that file exists the sound button stays hidden and the page works without music.
+Only use a track you have the rights to; a popular song uploaded to a public site can be taken down.

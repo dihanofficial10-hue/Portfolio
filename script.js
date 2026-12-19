@@ -78,30 +78,199 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
   });
 }
 
-// ---- intro: count up the days since 2006-06-02, then the curtain opens and the hero starts ----
+// ---- intro: count the days, wait for a tap, then lightning, sound and the hero ----
 (function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const loader = document.getElementById("loader");
   const num = document.getElementById("count");
+  const gate = document.getElementById("gate");
+  const enterBtn = document.getElementById("enter");
+  const quietBtn = document.getElementById("enter-quiet");
+  const bgm = document.getElementById("bgm");
+  const soundBtn = document.getElementById("sound");
+  const boltCv = document.getElementById("bolt");
+  const dustCv = document.getElementById("dust");
+  const rand = (a, b) => a + Math.random() * (b - a);
   const start = () => { document.body.classList.add("ready"); window.dispatchEvent(new Event("portfolio-ready")); };
-  if (!loader || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    if (loader) loader.remove();
-    start();
-    return;
+  if (!loader) { start(); return; }
+
+  /* ---- canvases ---- */
+  const bctx = boltCv.getContext("2d");
+  const dctx = dustCv.getContext("2d");
+  let W = 0, H = 0, dpr = 1;
+  function size() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    for (const cv of [boltCv, dustCv]) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   }
+  size();
+  window.addEventListener("resize", size);
+
+  /* ---- sound: a synthesised thunder clap, and the music track ---- */
+  let soundOn = false, ac = null, fadeRaf = 0;
+  function thunder() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      const t = ac.currentTime, len = Math.floor(ac.sampleRate * 2.6);
+      const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass";
+      lp.frequency.setValueAtTime(3800, t); lp.frequency.exponentialRampToValueAtTime(80, t + 2.4);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+      src.connect(lp); lp.connect(g); g.connect(ac.destination); src.start(t);
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.7);
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.6, t + 0.02); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t + 1);
+    } catch (e) {}
+  }
+  function setSoundUI() {
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    soundBtn.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+  }
+  function fadeTo(v, ms, done) {
+    cancelAnimationFrame(fadeRaf);
+    const v0 = bgm.volume, t0 = performance.now();
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / ms);
+      bgm.volume = v0 + (v - v0) * k;
+      if (k < 1) fadeRaf = requestAnimationFrame(step); else if (done) done();
+    })(t0);
+  }
+  function noMusic() { soundOn = false; soundBtn.hidden = true; }   // no track in assets/ yet, or it can't play
+  bgm.addEventListener("error", noMusic);
+  function musicOn() {
+    soundOn = true; setSoundUI();
+    bgm.volume = 0;
+    const p = bgm.play();
+    if (p && p.then) p.then(() => fadeTo(0.6, 2200)).catch(noMusic); else fadeTo(0.6, 2200);
+  }
+  function musicOff() { soundOn = false; setSoundUI(); fadeTo(0, 400, () => bgm.pause()); }
+  soundBtn.addEventListener("click", () => { soundOn ? musicOff() : musicOn(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { if (soundOn) bgm.pause(); }
+    else if (soundOn && bgm.paused) bgm.play().catch(() => {});
+  });
+
+  /* ---- lightning ---- */
+  let strikes = [], loopOn = false;
+  function jag(a, b, disp, depth, out) {
+    if (depth === 0) { out.push(b); return; }
+    const m = { x: (a.x + b.x) / 2 + rand(-disp, disp), y: (a.y + b.y) / 2 + rand(-disp, disp) * 0.3 };
+    jag(a, m, disp / 1.9, depth - 1, out); jag(m, b, disp / 1.9, depth - 1, out);
+  }
+  function makeBolt(x0, y0, x1, y1, disp, depth) {
+    const first = { x: x0, y: y0 }, out = [first];
+    jag(first, { x: x1, y: y1 }, disp, depth, out);
+    return out;
+  }
+  function strike(o) {
+    const main = makeBolt(o.x, -20, o.x + rand(-70, 70), o.y1, Math.min(220, o.y1 * 0.22), 7);
+    const branches = [];
+    for (let i = 0; i < (o.branches ?? 5); i++) {
+      const at = Math.floor(rand(0.12, 0.85) * main.length), p = main[at];
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      branches.push({ at: at / main.length, pts: makeBolt(p.x, p.y, p.x + dir * rand(0.08, 0.22) * W, p.y + rand(0.12, 0.3) * o.y1, 60, 5) });
+    }
+    strikes.push({ main, branches, t0: performance.now(), hold: o.hold ?? 350, fade: o.fade ?? 1300, flash: o.flash ?? 0.5, w: o.w ?? 1 });
+    if (!loopOn) { loopOn = true; requestAnimationFrame(frame); }
+  }
+  function trace(pts, upTo) {
+    const n = Math.min(pts.length, Math.max(2, Math.floor(pts.length * upTo)));
+    bctx.beginPath(); bctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < n; i++) bctx.lineTo(pts[i].x, pts[i].y);
+    bctx.stroke();
+  }
+  function frame(now) {
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.clearRect(0, 0, W, H);
+    strikes = strikes.filter((s) => now - s.t0 < s.hold + s.fade);
+    let flash = 0;
+    for (const s of strikes) {
+      const age = now - s.t0, grow = Math.min(1, age / 170);
+      let a = age < s.hold ? 1 : 1 - (age - s.hold) / s.fade;
+      if (age < 420 && Math.random() < 0.22) a *= 0.45;
+      flash = Math.max(flash, age < 80 ? (age / 80) * s.flash : Math.max(0, s.flash * (1 - (age - 80) / 320)));
+      bctx.globalCompositeOperation = "lighter";
+      bctx.lineCap = bctx.lineJoin = "round";
+      const layers = [[16 * s.w, `rgba(224,178,85,${0.22 * a})`], [6 * s.w, `rgba(240,196,100,${0.7 * a})`], [2 * s.w, `rgba(255,248,230,${a})`]];
+      for (const [lw, col] of layers) {
+        bctx.strokeStyle = col; bctx.lineWidth = lw; trace(s.main, grow);
+        for (const b of s.branches) if (grow > b.at) { bctx.lineWidth = lw * 0.5; trace(b.pts, (grow - b.at) / (1 - b.at)); }
+      }
+    }
+    if (flash > 0) { bctx.globalCompositeOperation = "source-over"; bctx.fillStyle = `rgba(255,232,170,${flash})`; bctx.fillRect(0, 0, W, H); }
+    if (strikes.length) requestAnimationFrame(frame);
+    else { loopOn = false; bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, boltCv.width, boltCv.height); }
+  }
+  function photoStrike(flash) {
+    const r = document.querySelector(".poster-photo").getBoundingClientRect();
+    const x = Math.min(W * 0.92, Math.max(W * 0.08, r.left + r.width * 0.5 + rand(-r.width * 0.08, r.width * 0.08)));
+    strike({ x, y1: Math.min(H * 0.92, r.bottom), flash, hold: 450, fade: 1500, w: 1.1 });
+  }
+  function idleStrikes() {   // now and then, a quiet flash across the photo while the hero is on screen
+    setTimeout(function again() {
+      if (!document.hidden && window.scrollY < H * 0.5 && !document.documentElement.classList.contains("modal-open")) photoStrike(0.16);
+      setTimeout(again, rand(9000, 16000));
+    }, rand(6000, 10000));
+  }
+
+  /* ---- floating gold dust ---- */
+  function dustStart() {
+    const dots = Array.from({ length: W < 760 ? 26 : 52 }, () => ({ x: rand(0, W), y: rand(0, H), r: rand(0.7, 2.2), vy: rand(8, 26), sw: rand(0.4, 1.2), ph: rand(0, 6.28), a: rand(0.18, 0.6) }));
+    dustCv.classList.add("on");
+    let last = performance.now();
+    requestAnimationFrame(function drift(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      dctx.setTransform(dpr, 0, 0, dpr, 0, 0); dctx.clearRect(0, 0, W, H);
+      for (const d of dots) {
+        d.y += d.vy * dt; d.ph += d.sw * dt;
+        if (d.y > H + 6) { d.y = -6; d.x = rand(0, W); }
+        dctx.fillStyle = `rgba(240,205,130,${d.a})`;
+        dctx.beginPath(); dctx.arc(d.x + Math.sin(d.ph) * 14, d.y, d.r, 0, 6.283); dctx.fill();
+      }
+      requestAnimationFrame(drift);
+    });
+  }
+
+  /* ---- the count, then the gate ---- */
   document.documentElement.style.overflow = "hidden";
   // whole days from the birthday (2006-06-02) to today, so the number grows by one every day
-  const now = new Date();
-  const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2006, 5, 2)) / 86400000);
-  const t0 = performance.now();
-  const dur = 2200;
-  (function tick(now) {
-    const k = Math.min(1, (now - t0) / dur);
-    num.textContent = Math.round(days * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US");
-    if (k < 1) return requestAnimationFrame(tick);
-    loader.classList.add("done");
-    setTimeout(() => { start(); document.documentElement.style.overflow = ""; }, 350);
-    setTimeout(() => loader.remove(), 1300);
-  })(t0);
+  const today = new Date();
+  const days = Math.floor((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(2006, 5, 2)) / 86400000);
+  const showGate = () => { gate.classList.add("show"); enterBtn.focus({ preventScroll: true }); };
+  if (reduce) { num.textContent = days.toLocaleString("en-US"); showGate(); }
+  else {
+    const t0 = performance.now(), dur = 2200;
+    (function tick(now) {
+      const k = Math.min(1, (now - t0) / dur);
+      num.textContent = Math.round(days * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US");
+      if (k < 1) requestAnimationFrame(tick); else showGate();
+    })(t0);
+  }
+
+  let entered = false;
+  function enter(withSound) {
+    if (entered) return;
+    entered = true;
+    soundBtn.hidden = false; setSoundUI();
+    if (withSound) { musicOn(); if (!reduce) thunder(); }   // must run inside the tap so the browser allows audio
+    if (reduce) {
+      loader.remove(); document.documentElement.style.overflow = ""; start(); soundBtn.classList.add("show");
+      return;
+    }
+    strike({ x: W * 0.5, y1: H * 0.96, flash: 0.7, hold: 500, fade: 1500, w: 1.5, branches: 7 });
+    setTimeout(() => loader.classList.add("done"), 380);
+    setTimeout(() => { start(); document.documentElement.style.overflow = ""; dustStart(); soundBtn.classList.add("show"); }, 760);
+    setTimeout(() => photoStrike(0.3), 1250);
+    setTimeout(() => loader.remove(), 1700);
+    idleStrikes();
+  }
+  enterBtn.addEventListener("click", () => enter(true));
+  quietBtn.addEventListener("click", () => enter(false));
 })();
 
 // ---- cursor ring and magnetic button (mouse devices only) ----
