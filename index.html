@@ -12,7 +12,7 @@
   <script>
     /* If the browser served an old cached copy, reload once to pick up the new version. Bump V here and in version.json on every release. */
     (function () {
-      var V = "19";
+      var V = "20";
       try {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -27,7 +27,7 @@
 
   <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/dihan-cutout.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
   <noscript><style>#loader{display:none}.poster,.bigword span,.hello .hi,.hello .name{animation-play-state:running!important}.reveal{opacity:1;transform:none}</style></noscript>
@@ -75,7 +75,7 @@
         <div class="bigword" aria-hidden="true">
           <span style="--i:0">P</span><span style="--i:1">O</span><span style="--i:2">R</span><span style="--i:3">T</span><span style="--i:4">F</span><span style="--i:5">O</span><span style="--i:6">L</span><span style="--i:7">I</span><span style="--i:8">O</span>
         </div>
-        <img class="poster-photo" src="assets/dihan-cutout.webp" alt="Dihan Randila in a black shirt, standing with one hand in his pocket" width="1000" height="1470" fetchpriority="high">
+        <img class="poster-photo" src="assets/dihan-cutout.webp" alt="Dihan Randila taking a mirror selfie in a grey and purple track top" width="700" height="792" fetchpriority="high">
         <div class="poster-shade" aria-hidden="true"></div>
       </div>
 
@@ -245,7 +245,7 @@
 
   <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
-  <script src="assets/qrcode.js?v=19"></script>
-  <script src="script.js?v=19"></script>
+  <script src="assets/qrcode.js?v=20"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>

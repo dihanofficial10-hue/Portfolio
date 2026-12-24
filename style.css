@@ -212,7 +212,7 @@ h2 {
 /* mobile: the word sits above, the card and the list swap places as you scroll */
 @media (max-width: 760px) {
   .bigword { top: 15vh; font-size: 22.5vw; }
-  .poster-photo { left: 50%; height: 92%; bottom: -9%; }
+  .poster-photo { left: 50%; height: 70%; bottom: 0; }
   .corner { top: 74px; font-size: .85rem; }
   .hello { left: var(--gutter); right: var(--gutter); top: auto; bottom: 13vh; max-width: none; opacity: calc(var(--out) * clamp(0, calc((.12 - var(--p)) * 14), 1)); }
   .hello .name { font-size: clamp(3rem, 15vw, 4.4rem); }
