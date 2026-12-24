@@ -135,8 +135,8 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
     cancelAnimationFrame(fadeRaf);
     const v0 = bgm.volume, t0 = performance.now();
     (function step(now) {
-      const k = Math.min(1, (now - t0) / ms);
-      bgm.volume = v0 + (v - v0) * k;
+      const k = Math.max(0, Math.min(1, (now - t0) / ms));
+      bgm.volume = Math.max(0, Math.min(1, v0 + (v - v0) * k));
       if (k < 1) fadeRaf = requestAnimationFrame(step); else if (done) done();
     })(t0);
   }
@@ -305,7 +305,7 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
     dustCv.classList.add("on");
     let last = performance.now();
     requestAnimationFrame(function drift(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
       dctx.setTransform(dpr, 0, 0, dpr, 0, 0); dctx.clearRect(0, 0, W, H);
       for (const d of dots) {
         d.y += d.vy * dt; d.ph += d.sw * dt;
@@ -322,12 +322,13 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
   // whole days from the birthday (2006-06-02) to today, so the number grows by one every day
   const today = new Date();
   const days = Math.floor((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(2006, 5, 2)) / 86400000);
+  document.querySelectorAll("[data-age]").forEach((el) => { el.textContent = String(Math.floor(days / 365.2425)); });
   const showGate = () => { gate.classList.add("show"); enterBtn.focus({ preventScroll: true }); };
   if (reduce) { num.textContent = days.toLocaleString("en-US"); showGate(); }
   else {
     const t0 = performance.now(), dur = 2200;
     (function tick(now) {
-      const k = Math.min(1, (now - t0) / dur);
+      const k = Math.max(0, Math.min(1, (now - t0) / dur));
       num.textContent = Math.round(days * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US");
       if (k < 1) requestAnimationFrame(tick); else showGate();
     })(t0);
