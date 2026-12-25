@@ -12,7 +12,7 @@
   <script>
     /* If the browser served an old cached copy, reload once to pick up the new version. Bump V here and in version.json on every release. */
     (function () {
-      var V = "20";
+      var V = "21";
       try {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -25,9 +25,10 @@
     })();
   </script>
 
+  <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
   <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/dihan-cutout.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
   <noscript><style>#loader{display:none}.poster,.bigword span,.hello .hi,.hello .name{animation-play-state:running!important}.reveal{opacity:1;transform:none}</style></noscript>
@@ -56,10 +57,15 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="progress" aria-hidden="true"></div>
 
+  <button class="lamp" id="lamp" type="button" aria-label="Switch between dark and light theme" aria-pressed="false">
+    <svg viewBox="0 0 40 112" aria-hidden="true"><line class="cord" x1="20" y1="0" x2="20" y2="70"/><g class="pull"><line x1="20" y1="70" x2="20" y2="84"/><path d="M20 84c-6 0-9 5-9 10 0 7 4 10 9 10s9-3 9-10c0-5-3-10-9-10z"/></g></svg>
+  </button>
+
   <header class="bar">
     <a class="bar-name" href="#top">Dihan Randila</a>
     <nav aria-label="Main">
       <a href="#projects">Projects</a>
+      <a href="#toolkit">Toolkit</a>
       <a href="#about">About</a>
       <a href="#find-me">Find me</a>
       <a href="#contact">Contact</a>
@@ -73,7 +79,7 @@
       <div class="poster">
         <div class="glow" aria-hidden="true"></div>
         <div class="bigword" aria-hidden="true">
-          <span style="--i:0">P</span><span style="--i:1">O</span><span style="--i:2">R</span><span style="--i:3">T</span><span style="--i:4">F</span><span style="--i:5">O</span><span style="--i:6">L</span><span style="--i:7">I</span><span style="--i:8">O</span>
+          <span style="--i:0">D</span><span style="--i:1">I</span><span style="--i:2">H</span><span style="--i:3">A</span><span style="--i:4">N</span>
         </div>
         <img class="poster-photo" src="assets/dihan-cutout.webp" alt="Dihan Randila taking a mirror selfie in a grey and purple track top" width="700" height="792" fetchpriority="high">
         <div class="poster-shade" aria-hidden="true"></div>
@@ -83,7 +89,7 @@
       <p class="corner corner-r">Galle, Sri Lanka</p>
 
       <div class="hello">
-        <p class="hi">Hi, I am</p>
+        <p class="hi">Hello, I'm</p>
         <h1 class="name">Dihan Randila</h1>
       </div>
 
@@ -145,6 +151,24 @@
       </div>
     </div>
 
+    <section id="toolkit" class="toolkit">
+      <h2 class="reveal">What I build with</h2>
+      <p class="tk-lead reveal">The tools behind my bots and web projects.</p>
+      <div class="orbit reveal" role="list" aria-label="Tools I use">
+        <div class="orbit-core" aria-hidden="true"><img src="assets/dihan-cutout.webp" alt="" width="700" height="792" loading="lazy"></div>
+        <div class="orbit-ring">
+          <span role="listitem" style="--a:0deg">Python</span>
+          <span role="listitem" style="--a:45deg">Pyrogram</span>
+          <span role="listitem" style="--a:90deg">Telethon</span>
+          <span role="listitem" style="--a:135deg">HTML</span>
+          <span role="listitem" style="--a:180deg">CSS</span>
+          <span role="listitem" style="--a:225deg">JavaScript</span>
+          <span role="listitem" style="--a:270deg">Git</span>
+          <span role="listitem" style="--a:315deg">GitHub</span>
+        </div>
+      </div>
+    </section>
+
     <section id="about" class="about">
       <h2 class="reveal">About</h2>
       <div class="about-body">
@@ -195,7 +219,7 @@
     </section>
 
     <section id="contact" class="contact">
-      <h2 class="reveal">Say hello</h2>
+      <h2 class="reveal">Have an idea?<br><em>Let's make it happen.</em></h2>
       <p class="reveal">The fastest way to reach me is a message on Telegram.</p>
       <a class="cta reveal" href="https://t.me/dihanrandila" target="_blank" rel="noopener">Message me on Telegram</a>
     </section>
@@ -245,7 +269,7 @@
 
   <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
-  <script src="assets/qrcode.js?v=20"></script>
-  <script src="script.js?v=20"></script>
+  <script src="assets/qrcode.js?v=21"></script>
+  <script src="script.js?v=21"></script>
 </body>
 </html>

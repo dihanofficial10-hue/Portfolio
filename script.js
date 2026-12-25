@@ -504,3 +504,31 @@ if (window.matchMedia("(hover: hover) and (min-width: 761px)").matches) {
   if (document.body.classList.contains("ready")) maybeWelcome();
   else window.addEventListener("portfolio-ready", maybeWelcome, { once: true });
 })();
+
+
+/* theme lamp and active nav link */
+(function () {
+  const root = document.documentElement, lamp = document.getElementById("lamp");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const sync = () => {
+    const light = root.dataset.theme === "light";
+    if (lamp) lamp.setAttribute("aria-pressed", String(light));
+    if (meta) meta.content = light ? "#f1ead9" : "#0a0707";
+  };
+  sync();
+  if (lamp) lamp.addEventListener("click", () => {
+    const light = root.dataset.theme !== "light";
+    if (light) root.dataset.theme = "light"; else delete root.dataset.theme;
+    try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
+    lamp.classList.add("tug"); setTimeout(() => lamp.classList.remove("tug"), 220);
+    sync();
+  });
+  const links = [...document.querySelectorAll(".bar nav a")];
+  const map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(a => a.classList.remove("on"));
+    const a = map.get(e.target.id); if (a) a.classList.add("on");
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  map.forEach((a, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+})();
